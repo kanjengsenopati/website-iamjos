@@ -18,7 +18,8 @@ class SlugGeneratorService
         $counter = 2;
 
         while ($this->exists($slug, $table, $excludeId)) {
-            $slug = $base . '-' . $counter;
+            $suffix = '-' . $counter;
+            $slug = rtrim(substr($base, 0, 200 - strlen($suffix)), '-') . $suffix;
             $counter++;
         }
 
@@ -31,8 +32,8 @@ class SlugGeneratorService
     public function slugify(string $title): string
     {
         $slug = strtolower($title);
-        $slug = preg_replace('/[^a-z0-9\s-]/', '', $slug);
-        $slug = preg_replace('/[\s-]+/', '-', $slug);
+        $slug = preg_replace('/[^a-z0-9\s_-]/', '', $slug);
+        $slug = preg_replace('/[\s_-]+/', '-', $slug);
         $slug = trim($slug, '-');
 
         return substr($slug, 0, 200);

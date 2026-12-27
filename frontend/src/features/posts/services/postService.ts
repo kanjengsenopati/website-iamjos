@@ -20,7 +20,7 @@ export interface CreatePostPayload {
   event_location?: string | null
 }
 
-export interface UpdatePostPayload extends Partial<CreatePostPayload> {}
+export type UpdatePostPayload = Partial<CreatePostPayload>
 
 export const postService = {
   list: (page = 1, search = '', type?: PostType, status = '') =>

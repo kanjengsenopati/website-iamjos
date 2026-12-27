@@ -7,6 +7,7 @@ use App\Services\AuthService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
@@ -23,7 +24,7 @@ class AuthServiceTest extends TestCase
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_register_a_user_and_assign_viewer_role()
     {
         $userData = [
@@ -61,7 +62,7 @@ class AuthServiceTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_login_with_valid_credentials()
     {
         $user = User::factory()->create([
@@ -89,7 +90,7 @@ class AuthServiceTest extends TestCase
         $this->assertGreaterThan(0, $result['expires_in']);
     }
 
-    /** @test */
+    #[Test]
     public function it_throws_exception_for_invalid_credentials()
     {
         $user = User::factory()->create([
@@ -103,7 +104,7 @@ class AuthServiceTest extends TestCase
         $this->authService->login('john@example.com', 'wrongpassword');
     }
 
-    /** @test */
+    #[Test]
     public function it_throws_exception_for_nonexistent_user()
     {
         $this->expectException(AuthenticationException::class);
@@ -111,7 +112,7 @@ class AuthServiceTest extends TestCase
         $this->authService->login('nonexistent@example.com', 'password123');
     }
 
-    /** @test */
+    #[Test]
     public function it_can_logout_authenticated_user()
     {
         $user = User::factory()->create();
@@ -126,7 +127,7 @@ class AuthServiceTest extends TestCase
         $this->assertNull(auth('api')->user());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_refresh_jwt_token()
     {
         $user = User::factory()->create();
@@ -142,7 +143,7 @@ class AuthServiceTest extends TestCase
         $this->assertNotEquals($originalToken, $result['token']);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_get_authenticated_user()
     {
         $user = User::factory()->create([
@@ -159,7 +160,7 @@ class AuthServiceTest extends TestCase
         $this->assertEquals('john@example.com', $authenticatedUser->email);
     }
 
-    /** @test */
+    #[Test]
     public function password_is_always_hashed_with_bcrypt()
     {
         $passwords = ['password123', 'short', 'verylongpasswordwithmanycharacters', '!@#$%^&*()'];
@@ -185,7 +186,7 @@ class AuthServiceTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function newly_registered_users_are_active_by_default()
     {
         $userData = [

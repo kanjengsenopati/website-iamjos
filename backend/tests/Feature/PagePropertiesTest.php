@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -31,8 +32,8 @@ class PagePropertiesTest extends TestCase
      * for that slug SHALL return 200 with the page content. If its status 
      * is `draft`, the public endpoint SHALL return 404.
      * 
-     * @test
      */
+    #[Test]
     public function property_published_pages_accessible_draft_pages_not()
     {
         $user = User::factory()->create();
@@ -145,8 +146,8 @@ class PagePropertiesTest extends TestCase
      * the save operation if the slug already exists for another record. Every 
      * accepted slug SHALL contain only lowercase letters, digits, and hyphens.
      * 
-     * @test
      */
+    #[Test]
     public function property_slug_uniqueness_and_format()
     {
         $user = User::factory()->create();
@@ -244,8 +245,8 @@ class PagePropertiesTest extends TestCase
      * equivalent block layout — same block count, same order, same type 
      * and props for each block.
      * 
-     * @test
      */
+    #[Test]
     public function property_page_builder_layout_round_trip()
     {
         $user = User::factory()->create();
@@ -476,8 +477,8 @@ class PagePropertiesTest extends TestCase
      * - Published to Draft: clears published_at timestamp
      * - Status changes should be reflected in public accessibility
      * 
-     * @test
      */
+    #[Test]
     public function property_page_status_transitions()
     {
         $user = User::factory()->create();

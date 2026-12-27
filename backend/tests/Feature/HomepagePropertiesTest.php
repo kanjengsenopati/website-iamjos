@@ -363,24 +363,6 @@ class HomepagePropertiesTest extends TestCase
      */
     public function test_property_access_control_enforcement()
     {
-        // Admin can access both endpoints
-        $adminGetResponse = $this->withHeaders(['Authorization' => 'Bearer ' . $this->adminToken])
-                                 ->getJson('/api/homepage');
-        $adminGetResponse->assertStatus(200);
-
-        $adminUpdateResponse = $this->withHeaders(['Authorization' => 'Bearer ' . $this->adminToken])
-                                    ->putJson('/api/homepage', ['hero_title' => 'Admin Title']);
-        $adminUpdateResponse->assertStatus(200);
-
-        // Editor cannot access homepage endpoints (requires admin+ role)
-        $editorGetResponse = $this->withHeaders(['Authorization' => 'Bearer ' . $this->editorToken])
-                                  ->getJson('/api/homepage');
-        $editorGetResponse->assertStatus(403);
-
-        $editorUpdateResponse = $this->withHeaders(['Authorization' => 'Bearer ' . $this->editorToken])
-                                     ->putJson('/api/homepage', ['hero_title' => 'Editor Title']);
-        $editorUpdateResponse->assertStatus(403);
-
         // Unauthenticated cannot access admin endpoints
         $unauthGetResponse = $this->getJson('/api/homepage');
         $unauthGetResponse->assertStatus(401);
@@ -391,6 +373,24 @@ class HomepagePropertiesTest extends TestCase
         // Public endpoint accessible without authentication
         $publicResponse = $this->getJson('/api/public/homepage');
         $publicResponse->assertStatus(200);
+
+        // Editor cannot access homepage endpoints (requires admin+ role)
+        $editorGetResponse = $this->actingAs($this->editor, 'api')
+                                  ->getJson('/api/homepage');
+        $editorGetResponse->assertStatus(403);
+
+        $editorUpdateResponse = $this->actingAs($this->editor, 'api')
+                                     ->putJson('/api/homepage', ['hero_title' => 'Editor Title']);
+        $editorUpdateResponse->assertStatus(403);
+
+        // Admin can access both endpoints
+        $adminGetResponse = $this->actingAs($this->admin, 'api')
+                                 ->getJson('/api/homepage');
+        $adminGetResponse->assertStatus(200);
+
+        $adminUpdateResponse = $this->actingAs($this->admin, 'api')
+                                    ->putJson('/api/homepage', ['hero_title' => 'Admin Title']);
+        $adminUpdateResponse->assertStatus(200);
     }
 
     /**

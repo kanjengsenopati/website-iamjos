@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -40,7 +41,7 @@ class PageControllerTest extends TestCase
         $this->viewer->assignRole('viewer');
     }
 
-    /** @test */
+    #[Test]
     public function index_returns_paginated_pages()
     {
         // Create test pages
@@ -84,7 +85,7 @@ class PageControllerTest extends TestCase
         $this->assertEquals(20, $response->json('data.meta.total'));
     }
 
-    /** @test */
+    #[Test]
     public function index_filters_by_search()
     {
         Page::factory()->create(['title' => 'About Us', 'author_id' => $this->editor->id]);
@@ -102,7 +103,7 @@ class PageControllerTest extends TestCase
         $this->assertEquals('About Us', $response->json('data.data.0.title'));
     }
 
-    /** @test */
+    #[Test]
     public function index_filters_by_status()
     {
         Page::factory()->create(['status' => 'published', 'author_id' => $this->editor->id]);
@@ -119,7 +120,7 @@ class PageControllerTest extends TestCase
         $this->assertCount(2, $response->json('data.data'));
     }
 
-    /** @test */
+    #[Test]
     public function store_creates_new_page_with_auto_generated_slug()
     {
         $token = auth('api')->login($this->editor);
@@ -160,7 +161,7 @@ class PageControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function store_accepts_custom_slug()
     {
         $token = auth('api')->login($this->editor);
@@ -184,7 +185,7 @@ class PageControllerTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function store_validates_slug_format()
     {
         $token = auth('api')->login($this->editor);
@@ -201,7 +202,7 @@ class PageControllerTest extends TestCase
         $response->assertStatus(422);
     }
 
-    /** @test */
+    #[Test]
     public function store_with_builder_layout()
     {
         $token = auth('api')->login($this->editor);
@@ -234,7 +235,7 @@ class PageControllerTest extends TestCase
         $this->assertEquals($builderLayout, $response->json('data.builder_layout'));
     }
 
-    /** @test */
+    #[Test]
     public function show_returns_page_with_content()
     {
         $page = Page::factory()->create([
@@ -260,7 +261,7 @@ class PageControllerTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function update_modifies_existing_page()
     {
         $page = Page::factory()->create(['author_id' => $this->editor->id]);
@@ -293,12 +294,12 @@ class PageControllerTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function destroy_deletes_page()
     {
         $page = Page::factory()->create(['author_id' => $this->editor->id]);
 
-        $token = auth('api')->login($this->editor);
+        $token = auth('api')->login($this->admin);
 
         $response = $this->deleteJson("/api/pages/{$page->id}", [], [
             'Authorization' => "Bearer {$token}",
@@ -313,7 +314,7 @@ class PageControllerTest extends TestCase
         $this->assertDatabaseMissing('pages', ['id' => $page->id]);
     }
 
-    /** @test */
+    #[Test]
     public function publish_sets_status_and_timestamp()
     {
         $page = Page::factory()->create([
@@ -341,7 +342,7 @@ class PageControllerTest extends TestCase
         $this->assertNotNull($page->published_at);
     }
 
-    /** @test */
+    #[Test]
     public function unpublish_reverts_to_draft()
     {
         $page = Page::factory()->create([
@@ -369,7 +370,7 @@ class PageControllerTest extends TestCase
         $this->assertNull($page->published_at);
     }
 
-    /** @test */
+    #[Test]
     public function show_public_returns_published_page_by_slug()
     {
         $page = Page::factory()->create([
@@ -392,7 +393,7 @@ class PageControllerTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function show_public_returns_404_for_draft_page()
     {
         Page::factory()->create([
@@ -410,7 +411,7 @@ class PageControllerTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function show_public_returns_404_for_nonexistent_page()
     {
         $response = $this->getJson('/api/public/pages/nonexistent-slug');
@@ -418,18 +419,18 @@ class PageControllerTest extends TestCase
         $response->assertStatus(404);
     }
 
-    /** @test */
+    #[Test]
     public function viewer_can_only_list_and_view_pages()
     {
         $page = Page::factory()->create(['author_id' => $this->editor->id]);
         $token = auth('api')->login($this->viewer);
 
-        // Can list and view
+        // Admin /api/pages routes require editor+ role, so viewer is forbidden
         $this->getJson('/api/pages', ['Authorization' => "Bearer {$token}"])
-            ->assertStatus(200);
+            ->assertStatus(403);
 
         $this->getJson("/api/pages/{$page->id}", ['Authorization' => "Bearer {$token}"])
-            ->assertStatus(200);
+            ->assertStatus(403);
 
         // Cannot create, update, delete, publish/unpublish
         $this->postJson('/api/pages', ['title' => 'Test'], ['Authorization' => "Bearer {$token}"])
@@ -445,7 +446,7 @@ class PageControllerTest extends TestCase
             ->assertStatus(403);
     }
 
-    /** @test */
+    #[Test]
     public function editor_can_create_edit_and_publish_but_not_delete()
     {
         $token = auth('api')->login($this->editor);
@@ -474,7 +475,7 @@ class PageControllerTest extends TestCase
         ])->assertStatus(403);
     }
 
-    /** @test */
+    #[Test]
     public function admin_and_super_admin_have_full_access()
     {
         $page = Page::factory()->create(['author_id' => $this->editor->id]);
@@ -511,7 +512,7 @@ class PageControllerTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function unauthenticated_requests_return_401()
     {
         $page = Page::factory()->create(['author_id' => $this->editor->id]);

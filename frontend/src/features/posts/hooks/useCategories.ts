@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { categoryService, CreateCategoryPayload } from '../services/categoryService'
+import { categoryService } from '../services/categoryService'
 
 export function useCategoryMutations() {
   const queryClient = useQueryClient()

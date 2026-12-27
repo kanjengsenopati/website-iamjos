@@ -6,7 +6,58 @@ on:
       - main
 
 jobs:
+  ci:
+    name: CI (Backend & Frontend Verification)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # --- Backend Tests ---
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, curl, bcmath, gd, sqlite3, pdo_sqlite
+          coverage: none
+
+      - name: Install Backend Dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare Backend Test Environment
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan jwt:secret --force
+
+      - name: Run Backend Tests
+        working-directory: backend
+        run: php artisan test
+
+      # --- Frontend Lint & Typecheck ---
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Frontend Lint & Typecheck
+        working-directory: frontend
+        run: |
+          npm run lint
+          npx tsc -b
+
   deploy:
+    name: Deploy to Production (https://iamjos.id)
+    needs: [ci]
     runs-on: ubuntu-latest
 
     steps:
@@ -22,20 +73,26 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Frontend Dependencies
-        run: |
-          cd frontend
-          npm ci
+        working-directory: frontend
+        run: npm ci
 
       - name: Build Frontend
-        run: |
-          cd frontend
-          npx vite build
+        working-directory: frontend
+        run: npx vite build
         env:
-          VITE_API_URL: https://website.iamjos.id/api
-          VITE_PUBLIC_API_URL: https://website.iamjos.id/api/public
+          VITE_API_URL: https://iamjos.id/api
+          VITE_PUBLIC_API_URL: https://iamjos.id/api/public
+          VITE_CONTROL_PLANE_PUBLIC_API_URL: https://api.iamjos.id/v1/public
+          VITE_CUSTOMER_PORTAL_URL: https://pelanggan.iamjos.id
+
+      # --- Prune Dev/Debug Files Before SCP ---
+      - name: Exclude Dev & Debug Files from Artifact
+        run: |
+          rm -rf backend/tests backend/node_modules backend/.github backend/vendor backend/.phpunit.result.cache
+          rm -f backend/debug.php backend/api-mock.php backend/test_login.json backend/composer.phar
+          rm -f backend/seed-menus.php backend/*.bat backend/*.md backend/.env.pgsql backend/php.ini backend/phpunit.xml
 
       # --- Deploy to VPS ---
-      # Transfer all files to VPS
       - name: Copy Frontend Build and Backend Files to VPS
         uses: appleboy/scp-action@master
         with:
@@ -55,39 +112,46 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
           script: |
-            # Navigasi ke folder backend
+            set -e
             cd /home/wwwroot/website.iamjos.id/backend
-            
+
             # Setup environment file jika belum ada
             if [ ! -f .env ]; then
               echo "Creating initial .env file..."
               cp .env.example .env
-              # Sesuaikan DB_DATABASE ke path absolut VPS
               sed -i 's|DB_DATABASE=.*|DB_DATABASE=/home/wwwroot/website.iamjos.id/backend/database/database.sqlite|g' .env
-              sed -i 's|APP_URL=.*|APP_URL=https://website.iamjos.id|g' .env
+              sed -i 's|APP_URL=.*|APP_URL=https://iamjos.id|g' .env
               sed -i 's|APP_ENV=.*|APP_ENV=production|g' .env
               sed -i 's|APP_DEBUG=.*|APP_DEBUG=false|g' .env
-              
-              # Generate keys
               php artisan key:generate --force
               php artisan jwt:secret --force
+            else
+              sed -i 's|APP_URL=https://website.iamjos.id|APP_URL=https://iamjos.id|g' .env
             fi
 
-            # Buat database file jika belum ada
-            mkdir -p database
+            # Pastikan folder database & backups ada
+            mkdir -p database database/backups
             touch database/database.sqlite
-            
+
+            # Backup otomatis SQLite sebelum migrasi
+            if [ -s database/database.sqlite ]; then
+              BACKUP_FILE="database/backups/database-$(date +%Y%m%d-%H%M%S).sqlite"
+              cp database/database.sqlite "$BACKUP_FILE"
+              echo "SQLite backup created: $BACKUP_FILE"
+              ls -t database/backups/database-*.sqlite | tail -n +11 | xargs -r rm -f
+            fi
+
             # Install backend dependencies
             composer install --no-dev --optimize-autoloader
-            
+
             # Jalankan migrasi database
             php artisan migrate --force
-            
+
             # Caching konfigurasi untuk production
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
-            
+
             # Atur owner & permission agar Nginx / PHP-FPM bisa menulis ke storage & database
             chown -R www-data:www-data /home/wwwroot/website.iamjos.id
             chmod -R 775 /home/wwwroot/website.iamjos.id/backend/storage

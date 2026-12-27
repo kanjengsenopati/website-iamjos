@@ -59,7 +59,7 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(() => userStorage.get())
   const [token, setToken] = useState<string | null>(() => tokenStorage.get())
   const [expiresAt, setExpiresAt] = useState<number | null>(() => tokenStorage.getExpiry())
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading] = useState(false)
 
   // Check expiry: treat as unauthenticated if token has expired
   const isTokenExpired = expiresAt !== null && expiresAt < Date.now()

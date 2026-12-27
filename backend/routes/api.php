@@ -25,8 +25,9 @@ use Illuminate\Support\Facades\Route;
 
 // ── Public Auth ──────────────────────────────────────────────────────────────
 Route::prefix('auth')->name('auth.')->group(function () {
-    Route::post('register', [AuthController::class, 'register'])->name('register');
-    Route::post('login', [AuthController::class, 'login'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login');
 });
 
 // ── Public Read-Only & Submission Endpoints ──────────────────────────────────
@@ -38,7 +39,9 @@ Route::prefix('public')->name('public.')->group(function () {
     Route::get('homepage', [HomepageController::class, 'showPublic'])->name('homepage.show');
     Route::get('settings', [SettingController::class, 'showPublic'])->name('settings.show');
     Route::get('faqs', [FaqController::class, 'indexPublic'])->name('faqs.index');
-    Route::post('demo-requests', [DemoRequestController::class, 'storePublic'])->name('demo-requests.store');
+    Route::post('demo-requests', [DemoRequestController::class, 'storePublic'])
+        ->middleware('throttle:5,1')
+        ->name('demo-requests.store');
     Route::get('versions', [VersionController::class, 'indexPublic'])->name('versions.index');
     Route::get('docs', [DocsController::class, 'hubPublic'])->name('docs.hub');
     Route::get('docs/{version}/{guide}/{page?}', [DocsController::class, 'showPagePublic'])->name('docs.show');

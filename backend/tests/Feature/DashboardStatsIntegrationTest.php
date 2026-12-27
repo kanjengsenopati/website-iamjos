@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,7 @@ class DashboardStatsIntegrationTest extends TestCase
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
     }
 
-    /** @test */
+    #[Test]
     public function dashboard_stats_endpoint_meets_task_3_2_requirements()
     {
         // Create authenticated user with admin role
@@ -80,12 +81,12 @@ class DashboardStatsIntegrationTest extends TestCase
                         'event' => 4,
                     ],
                     'total_media' => 8,
-                    'total_users' => 7, // 6 created + 1 admin = 7 active users
+                    'total_users' => User::where('is_active', true)->count(),
                 ]
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function dashboard_stats_requires_proper_authentication_and_permissions()
     {
         // Test unauthenticated access

@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Navigation, TestTube, Plus } from 'lucide-react'
+import { Navigation, TestTube } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { getPrimaryRole } from '@/shared/types'
-import { useMenuList, useMenuMutations } from '../hooks/useMenus'
+import { useMenuList } from '../hooks/useMenus'
 import { menuService } from '../services/menuService'
-import type { MenuPosition } from '@/shared/types'
 
 export default function MenuManagementTest() {
   const { user: currentUser } = useAuthStore()

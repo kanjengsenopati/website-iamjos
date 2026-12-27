@@ -6,13 +6,14 @@ const BASE = '/pages'
 export interface CreatePagePayload {
   title: string
   slug?: string
-  content?: string
+  content?: string | null
+  builder_layout?: unknown
   status?: 'draft' | 'published'
   meta_title?: string
   meta_description?: string
 }
 
-export interface UpdatePagePayload extends Partial<CreatePagePayload> {}
+export type UpdatePagePayload = Partial<CreatePagePayload>
 
 export const pageService = {
   list: (page = 1, search = '', status = '') =>

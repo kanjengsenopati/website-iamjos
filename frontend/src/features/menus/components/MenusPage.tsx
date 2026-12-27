@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigation, Trash2, Plus, Check, X, Settings, Layers, GripVertical } from 'lucide-react'
+import { Navigation, Trash2, Plus, Check, X, Settings, Layers } from 'lucide-react'
 import { clsx } from 'clsx'
 import type { MenuData, MenuPosition } from '@/shared/types'
 import { useMenuList, useMenuMutations } from '../hooks/useMenus'

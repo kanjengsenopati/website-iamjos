@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -31,15 +32,15 @@ class AuthPropertiesTest extends TestCase
      * the authentication endpoint SHALL return a valid JWT token 
      * that can be used in subsequent authenticated requests.
      * 
-     * @test
      */
+    #[Test]
     public function property_valid_credentials_issue_jwt()
     {
         // Generate various user scenarios
         $testCases = [
             ['name' => 'John Doe', 'email' => 'john@example.com', 'password' => 'password123'],
             ['name' => 'Jane Smith', 'email' => 'jane.smith+test@domain.co.uk', 'password' => 'MySecur3P@ssw0rd!'],
-            ['name' => 'User With Numbers123', 'email' => 'user123@test-domain.org', 'password' => 'simple'],
+            ['name' => 'User With Numbers123', 'email' => 'user123@test-domain.org', 'password' => 'simplepass'],
             ['name' => '中文用户', 'email' => 'unicode@example.com', 'password' => 'Ūñīçødē123!'],
         ];
 
@@ -84,8 +85,8 @@ class AuthPropertiesTest extends TestCase
      * (wrong email, wrong password, or both), the authentication endpoint 
      * SHALL return a 401 response and SHALL NOT issue a token.
      * 
-     * @test
      */
+    #[Test]
     public function property_invalid_credentials_rejected()
     {
         // Create a user for testing
@@ -131,8 +132,8 @@ class AuthPropertiesTest extends TestCase
      * the value stored in the users.password column SHALL be a bcrypt hash 
      * and SHALL NOT equal the plaintext input.
      * 
-     * @test
      */
+    #[Test]
     public function property_passwords_stored_as_bcrypt_hashes()
     {
         $testPasswords = [
@@ -145,31 +146,29 @@ class AuthPropertiesTest extends TestCase
             str_repeat('a', 255), // very long password
         ];
 
-        foreach ($testPasswords as $password) {
+        $authService = app(\App\Services\AuthService::class);
+
+        foreach ($testPasswords as $index => $password) {
             $userData = [
                 'name' => 'Test User',
-                'email' => "test.{$password}.user@example.com",
+                'email' => "test.user.{$index}@example.com",
                 'password' => $password,
-                'password_confirmation' => $password,
             ];
 
-            $response = $this->postJson('/api/auth/register', $userData);
-            
-            if ($response->status() === 201) { // Valid registration
-                $user = User::where('email', $userData['email'])->first();
-                
-                // Password should NOT equal plaintext
-                $this->assertNotEquals($password, $user->password);
-                
-                // Should be bcrypt hash (starts with $2y$)
-                $this->assertStringStartsWith('$2y$', $user->password);
-                
-                // Should be verifiable with Hash::check
-                $this->assertTrue(Hash::check($password, $user->password));
-                
-                // Hash should be of expected length (60 characters for bcrypt)
-                $this->assertEquals(60, strlen($user->password));
-            }
+            $result = $authService->register($userData);
+            $user = $result['user'];
+
+            // Password should NOT equal plaintext
+            $this->assertNotEquals($password, $user->password);
+
+            // Should be bcrypt hash (starts with $2y$)
+            $this->assertStringStartsWith('$2y$', $user->password);
+
+            // Should be verifiable with Hash::check
+            $this->assertTrue(Hash::check($password, $user->password));
+
+            // Hash should be of expected length (60 characters for bcrypt)
+            $this->assertEquals(60, strlen($user->password));
         }
     }
 
@@ -180,8 +179,8 @@ class AuthPropertiesTest extends TestCase
      * 
      * When a user logs out, the User_Manager SHALL invalidate the active JWT token.
      * 
-     * @test
      */
+    #[Test]
     public function property_token_invalidation_on_logout()
     {
         $users = [
@@ -222,8 +221,8 @@ class AuthPropertiesTest extends TestCase
      * When an unauthenticated request accesses a protected API endpoint, 
      * the API Gateway SHALL return a 401 Unauthorized response.
      * 
-     * @test
      */
+    #[Test]
     public function property_unauthenticated_access_returns_401()
     {
         $protectedEndpoints = [

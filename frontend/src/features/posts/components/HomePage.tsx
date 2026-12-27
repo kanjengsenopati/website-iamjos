@@ -18,6 +18,7 @@ import { publicApiClient } from '@/api/client'
 import { ENDPOINTS } from '@/api/endpoints'
 import { useHomepageConfig } from '@/features/homepage/hooks/useHomepage'
 import { HeroSection } from '@/features/homepage/components/HeroSection'
+import { CatalogPricingSection } from '@/features/catalog/components/CatalogPricingSection'
 import { NewsLayoutRenderer } from '@/features/posts/components/NewsLayoutRenderer'
 import { BlockRenderer } from '@/features/page-builder/components/BlockRenderer'
 import type { PageBuilderBlock } from '@/features/page-builder/types'
@@ -776,6 +777,9 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      {/* 7B. PRICING / SERVICE CATALOG (LIVE FROM CONTROL PLANE API) */}
+      <CatalogPricingSection lang={lang} />
 
       {/* 8. PRODUCT DEMONSTRATION / CONTACT */}
       {isVisible('demo') && sections?.demo && (

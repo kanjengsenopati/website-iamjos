@@ -59,7 +59,7 @@ export default function PageEditorPage() {
     setValue('title', pageData.title)
     setValue('slug', pageData.slug)
     setContent(pageData.content ?? '')
-    setBuilderLayout(pageData.builder_layout || null)
+    setBuilderLayout((pageData.builder_layout as PageBuilderLayout | null) || null)
     setMetaTitle(pageData.meta_title ?? '')
     setMetaDescription(pageData.meta_description ?? '')
     setCurrentStatus(pageData.status)

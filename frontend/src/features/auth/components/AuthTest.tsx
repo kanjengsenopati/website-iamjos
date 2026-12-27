@@ -1,14 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useAuthStore } from '@/store/authStore'
 import { apiClient } from '@/api/client'
-import { ENDPOINTS } from '@/api/endpoints'
-import type { User, ApiSuccessResponse } from '@/shared/types'
-
-interface AuthData {
-  user: User
-  token: string
-  expires_in: number
-}
+import type { User } from '@/shared/types'
 
 /**
  * Test component to verify the auth flow implementation
@@ -65,7 +58,7 @@ export default function AuthTest() {
       try {
         // This will test the request interceptor
         login(testToken, testUser as User, 3600)
-        const response = await apiClient.get('/auth/me')
+        await apiClient.get('/auth/me')
         addResult('✓ Axios interceptor attaches Bearer token')
       } catch (error: any) {
         if (error.response?.status === 401) {

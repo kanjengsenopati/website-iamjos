@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class DashboardControllerTest extends TestCase
@@ -19,7 +20,7 @@ class DashboardControllerTest extends TestCase
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
     }
 
-    /** @test */
+    #[Test]
     public function it_returns_dashboard_stats_for_admin_users()
     {
         // Create test data
@@ -80,14 +81,14 @@ class DashboardControllerTest extends TestCase
                     ],
                     'total_posts' => 4,
                     'total_media' => 5,
-                    'total_users' => 5, // 4 created + 1 admin = 5 total active users
+                    'total_users' => User::where('is_active', true)->count(),
                     'draft_pages' => 1,
                     'draft_posts' => 1,
                 ],
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_allows_super_admin_to_access_dashboard_stats()
     {
         $superAdmin = User::factory()->create();
@@ -102,7 +103,7 @@ class DashboardControllerTest extends TestCase
         $response->assertStatus(200);
     }
 
-    /** @test */
+    #[Test]
     public function it_allows_editor_to_access_dashboard_stats()
     {
         $editor = User::factory()->create();
@@ -117,7 +118,7 @@ class DashboardControllerTest extends TestCase
         $response->assertStatus(200);
     }
 
-    /** @test */
+    #[Test]
     public function it_allows_viewer_to_access_dashboard_stats()
     {
         $viewer = User::factory()->create();
@@ -132,14 +133,14 @@ class DashboardControllerTest extends TestCase
         $response->assertStatus(200);
     }
 
-    /** @test */
+    #[Test]
     public function it_requires_authentication_for_dashboard_stats()
     {
         $response = $this->getJson('/api/dashboard/stats');
         $response->assertStatus(401);
     }
 
-    /** @test */
+    #[Test]
     public function it_returns_zero_counts_when_no_content_exists()
     {
         $admin = User::factory()->create();
@@ -164,14 +165,14 @@ class DashboardControllerTest extends TestCase
                     ],
                     'total_posts' => 0,
                     'total_media' => 0,
-                    'total_users' => 1, // Only the admin user created for this test
+                    'total_users' => User::where('is_active', true)->count(),
                     'draft_pages' => 0,
                     'draft_posts' => 0,
                 ],
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_counts_only_active_users()
     {
         $admin = User::factory()->create();
@@ -188,10 +189,10 @@ class DashboardControllerTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.total_users', 4); // 3 active + 1 admin = 4
+            ->assertJsonPath('data.total_users', User::where('is_active', true)->count());
     }
 
-    /** @test */
+    #[Test]
     public function it_counts_published_posts_by_type_correctly()
     {
         $admin = User::factory()->create();

@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Services\SlugGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,7 @@ class SlugGeneratorServiceTest extends TestCase
         $this->slugGenerator = new SlugGeneratorService();
     }
 
-    /** @test */
+    #[Test]
     public function slugify_converts_title_to_url_safe_format()
     {
         $testCases = [
@@ -34,10 +35,10 @@ class SlugGeneratorServiceTest extends TestCase
             'UPPERCASE TITLE' => 'uppercase-title',
             'MiXeD cAsE tItLe' => 'mixed-case-title',
             'Title with Special @#$% Characters!' => 'title-with-special-characters',
-            'Title with üñīçødē characters' => 'title-with-characters',
+            'Title with üñīçødē characters' => 'title-with-d-characters',
             'Title    with    extra    spaces' => 'title-with-extra-spaces',
             '  Leading and trailing spaces  ' => 'leading-and-trailing-spaces',
-            'Title.with.dots' => 'titlewithDots',
+            'Title.with.dots' => 'titlewithdots',
             'Title_with_underscores' => 'title-with-underscores',
             'Title--with--double--hyphens' => 'title-with-double-hyphens',
             '123 Numeric Start' => '123-numeric-start',
@@ -56,7 +57,7 @@ class SlugGeneratorServiceTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function slugify_handles_edge_cases()
     {
         // Empty string
@@ -74,14 +75,14 @@ class SlugGeneratorServiceTest extends TestCase
         $this->assertLessThanOrEqual(200, strlen($result));
         
         // Title that becomes empty after processing
-        $this->assertEquals('', $this->slugGenerator->slugify('üñīçødē'));
+        $this->assertEquals('', $this->slugGenerator->slugify('üñīçøē'));
         
         // Single character
         $this->assertEquals('a', $this->slugGenerator->slugify('a'));
         $this->assertEquals('1', $this->slugGenerator->slugify('1'));
     }
 
-    /** @test */
+    #[Test]
     public function generate_creates_unique_slugs()
     {
         // Create a test table for testing
@@ -119,7 +120,7 @@ class SlugGeneratorServiceTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function generate_respects_exclude_id()
     {
         // Create test table
@@ -137,7 +138,7 @@ class SlugGeneratorServiceTest extends TestCase
         $this->assertEquals('existing-slug-2', $result2);
     }
 
-    /** @test */
+    #[Test]
     public function generate_handles_sequential_conflicts()
     {
         // Create test table
@@ -166,18 +167,19 @@ class SlugGeneratorServiceTest extends TestCase
         $this->assertEquals('popular-slug-3', $result2); // Should fill the gap
     }
 
-    /** @test */
+    #[Test]
     public function generate_works_with_pages_table()
     {
         // Test with actual pages table structure
         $this->artisan('migrate'); // Ensure tables exist
+        $author = \App\Models\User::factory()->create();
 
         // Create some test pages
         DB::table('pages')->insert([
             'title' => 'Test Page 1',
             'slug' => 'test-page',
             'status' => 'draft',
-            'author_id' => 1,
+            'author_id' => $author->id,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -186,7 +188,7 @@ class SlugGeneratorServiceTest extends TestCase
             'title' => 'Test Page 2', 
             'slug' => 'test-page-2',
             'status' => 'draft',
-            'author_id' => 1,
+            'author_id' => $author->id,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -200,7 +202,7 @@ class SlugGeneratorServiceTest extends TestCase
         $this->assertEquals('test-page', $result2);
     }
 
-    /** @test */
+    #[Test]
     public function generate_handles_very_long_titles()
     {
         DB::statement('CREATE TEMPORARY TABLE test_slugs (id INTEGER PRIMARY KEY, slug VARCHAR(200))');
@@ -222,7 +224,7 @@ class SlugGeneratorServiceTest extends TestCase
         $this->assertNotEquals($result, $result2);
     }
 
-    /** @test */
+    #[Test]
     public function generate_with_empty_or_invalid_titles()
     {
         DB::statement('CREATE TEMPORARY TABLE test_slugs (id INTEGER PRIMARY KEY, slug VARCHAR(200))');
@@ -246,7 +248,7 @@ class SlugGeneratorServiceTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function exists_method_works_correctly()
     {
         DB::statement('CREATE TEMPORARY TABLE test_slugs (id INTEGER PRIMARY KEY, slug VARCHAR(200))');

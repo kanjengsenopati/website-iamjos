@@ -18,7 +18,7 @@ class StorePageRequest extends FormRequest
     {
         return [
             'title'            => ['required', 'string', 'max:500'],
-            'slug'             => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/', 'unique:pages,slug'],
+            'slug'             => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'unique:pages,slug'],
             'content'          => ['nullable', 'string'],
             'builder_layout'   => ['nullable', 'array'],
             'status'           => ['nullable', 'string', 'in:draft,published'],

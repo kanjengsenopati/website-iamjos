@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class AuthControllerTest extends TestCase
@@ -17,89 +18,59 @@ class AuthControllerTest extends TestCase
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
     }
 
-    /** @test */
-    public function it_can_register_a_new_user()
+    #[Test]
+    public function it_closes_public_registration_endpoint()
     {
-        $userData = [
+        $response = $this->postJson('/api/auth/register', [
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+        ]);
+
+        $this->assertContains($response->status(), [404, 405]);
+        $this->assertDatabaseMissing('users', ['email' => 'john@example.com']);
+    }
+
+    #[Test]
+    public function it_rate_limits_login_requests()
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $response = $this->postJson('/api/auth/login', [
+                'email' => 'nobody@example.com',
+                'password' => 'wrongpassword',
+            ]);
+            $response->assertStatus(401);
+        }
+
+        $throttled = $this->postJson('/api/auth/login', [
+            'email' => 'nobody@example.com',
+            'password' => 'wrongpassword',
+        ]);
+        $throttled->assertStatus(429);
+    }
+
+    #[Test]
+    public function it_rate_limits_public_demo_requests()
+    {
+        $payload = [
+            'name' => 'Dr. Siti Rahma',
+            'institution' => 'Universitas Contoh',
+            'role' => 'Editor in Chief',
+            'email' => 'siti@contoh.ac.id',
+            'notes' => 'Permintaan demo IamJOS',
         ];
 
-        $response = $this->postJson('/api/auth/register', $userData);
+        for ($i = 0; $i < 5; $i++) {
+            $response = $this->postJson('/api/public/demo-requests', $payload);
+            $response->assertStatus(201);
+        }
 
-        $response->assertStatus(201)
-            ->assertJsonStructure([
-                'success',
-                'message',
-                'data' => [
-                    'user' => [
-                        'id',
-                        'name',
-                        'email',
-                        'is_active',
-                        'roles',
-                        'created_at',
-                    ],
-                    'token',
-                    'expires_in',
-                ],
-            ]);
-
-        // Verify user was created in database
-        $this->assertDatabaseHas('users', [
-            'name' => 'John Doe',
-            'email' => 'john@example.com',
-            'is_active' => true,
-        ]);
-
-        // Verify user has viewer role
-        $user = User::where('email', 'john@example.com')->first();
-        $this->assertTrue($user->hasRole('viewer'));
-
-        // Verify password is hashed
-        $this->assertNotEquals('password123', $user->password);
-        $this->assertTrue(Hash::check('password123', $user->password));
+        $throttled = $this->postJson('/api/public/demo-requests', $payload);
+        $throttled->assertStatus(429);
     }
 
-    /** @test */
-    public function it_validates_registration_input()
-    {
-        // Test missing required fields
-        $response = $this->postJson('/api/auth/register', []);
-        $response->assertStatus(422);
-
-        // Test invalid email
-        $response = $this->postJson('/api/auth/register', [
-            'name' => 'John Doe',
-            'email' => 'invalid-email',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ]);
-        $response->assertStatus(422);
-
-        // Test password confirmation mismatch
-        $response = $this->postJson('/api/auth/register', [
-            'name' => 'John Doe',
-            'email' => 'john@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'different',
-        ]);
-        $response->assertStatus(422);
-
-        // Test duplicate email
-        User::factory()->create(['email' => 'existing@example.com']);
-        $response = $this->postJson('/api/auth/register', [
-            'name' => 'John Doe',
-            'email' => 'existing@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ]);
-        $response->assertStatus(422);
-    }
-
-    /** @test */
+    #[Test]
     public function it_can_login_with_valid_credentials()
     {
         $user = User::factory()->create([
@@ -135,7 +106,7 @@ class AuthControllerTest extends TestCase
         $this->assertTrue($response->json('success'));
     }
 
-    /** @test */
+    #[Test]
     public function it_rejects_invalid_credentials()
     {
         $user = User::factory()->create([
@@ -165,7 +136,7 @@ class AuthControllerTest extends TestCase
         $response->assertStatus(401);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_logout_authenticated_user()
     {
         $user = User::factory()->create();
@@ -183,14 +154,14 @@ class AuthControllerTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_requires_authentication_for_logout()
     {
         $response = $this->postJson('/api/auth/logout');
         $response->assertStatus(401);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_get_authenticated_user_profile()
     {
         $user = User::factory()->create([
@@ -233,14 +204,14 @@ class AuthControllerTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_requires_authentication_for_user_profile()
     {
         $response = $this->getJson('/api/auth/me');
         $response->assertStatus(401);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_refresh_jwt_token()
     {
         $user = User::factory()->create();
@@ -264,7 +235,7 @@ class AuthControllerTest extends TestCase
         $this->assertNotEquals($token, $newToken);
     }
 
-    /** @test */
+    #[Test]
     public function unauthenticated_requests_to_protected_endpoints_return_401()
     {
         // Test endpoints that require authentication

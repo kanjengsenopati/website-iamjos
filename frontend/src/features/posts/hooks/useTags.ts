@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { tagService, CreateTagPayload } from '../services/tagService'
+import { tagService } from '../services/tagService'
 
 export function useTagMutations() {
   const queryClient = useQueryClient()

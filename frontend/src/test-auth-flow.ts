@@ -4,10 +4,7 @@
  */
 
 // Test imports to verify all auth components are properly exported
-import { AuthProvider } from '@/features/auth/components/AuthProvider'
-import { useAuthStore, tokenStorage, userStorage } from '@/store/authStore'
-import LoginPage from '@/features/auth/components/LoginPage'
-import RegisterPage from '@/features/auth/components/RegisterPage'
+import { tokenStorage, userStorage } from '@/store/authStore'
 import type { User } from '@/shared/types'
 
 // Verify AuthProvider context is available
@@ -50,7 +47,8 @@ const testProtectedRoute = () => {
   }
   
   // Test authentication state
-  const isAuthenticated = !!mockUser && !!('mock-token')
+  const mockToken = 'mock-token'
+  const isAuthenticated = Boolean(mockUser && mockToken)
   console.log('✅ Protected route logic test:', { isAuthenticated })
 }
 

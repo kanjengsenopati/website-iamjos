@@ -83,11 +83,11 @@ class MediaService
             return null;
         }
 
-        $absolutePath = storage_path('app/public/' . $originalPath);
+        $absolutePath = $disk->path($originalPath);
         
         // Target directories setup
         $thumbDir = 'media/thumbnails/' . $width . 'x' . $height;
-        $thumbDirAbs = storage_path('app/public/' . $thumbDir);
+        $thumbDirAbs = $disk->path($thumbDir);
         if (!file_exists($thumbDirAbs)) {
             @mkdir($thumbDirAbs, 0755, true);
         }

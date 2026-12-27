@@ -128,8 +128,6 @@ class PostControllerTest extends TestCase
 
     public function test_can_publish_post(): void
     {
-        $this->withoutMiddleware();
-
         $post = Post::factory()->create([
             'author_id' => $this->user->id,
             'status' => 'draft',

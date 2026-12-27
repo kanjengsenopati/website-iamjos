@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'original_filename',
         'file_path',
@@ -15,6 +17,7 @@ class Media extends Model
         'file_size',
         'mime_type',
         'uploader_id',
+        'created_at',
     ];
 
     protected $casts = [

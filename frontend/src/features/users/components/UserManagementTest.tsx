@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { User, UserPlus, TestTube } from 'lucide-react'
+import { User, TestTube } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { getPrimaryRole } from '@/shared/types'
 import { useUsers } from '../hooks/useUsers'

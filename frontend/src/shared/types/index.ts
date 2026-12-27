@@ -250,6 +250,7 @@ export interface MenuData {
   items_count?: number
   items?: MenuItemData[]
   created_at: string
+  updated_at?: string
 }
 
 // Homepage Configuration types

@@ -38,6 +38,7 @@ const TagArchivePage = lazy(() => import('@/features/taxonomy/components/TagArch
 import ReleasesPage from '@/features/docs/components/ReleasesPage'
 import DocsHubPage from '@/features/docs/components/DocsHubPage'
 import DocsReaderPage from '@/features/docs/components/DocsReaderPage'
+const PricingPage = lazy(() => import('@/features/catalog/components/PricingPage'))
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore()
@@ -120,6 +121,7 @@ export function AppRoutes() {
           <Route path="tag/:slug" element={<TagArchivePage />} />
           <Route path="page/:slug" element={<PageDetailPage />} />
           <Route path="releases" element={<ReleasesPage />} />
+          <Route path="pricing" element={<PricingPage />} />
           <Route path="docs" element={<DocsHubPage />} />
           <Route path="docs/:version" element={<DocsHubPage />} />
           <Route path="docs/:version/:guide" element={<DocsReaderPage />} />

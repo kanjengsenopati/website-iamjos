@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { mediaService, type MediaItem } from '../services/mediaService'
+import { mediaService } from '../services/mediaService'
 import toast from 'react-hot-toast'
 
 export function useMediaQuery(page = 1, search = '', type = '') {

@@ -177,8 +177,8 @@ class ModelsTest extends TestCase
             'created_at' => now()
         ]);
 
-        $this->assertStringContains('media/test.jpg', $media->file_url);
-        $this->assertStringContains('media/test_300.jpg', $media->thumbnail_300_url);
-        $this->assertStringContains('media/test_800.jpg', $media->thumbnail_800_url);
+        $this->assertStringContainsString('media/test.jpg', $media->file_url);
+        $this->assertStringContainsString('media/test_300.jpg', $media->thumbnail_300_url);
+        $this->assertStringContainsString('media/test_800.jpg', $media->thumbnail_800_url);
     }
 }

@@ -491,26 +491,26 @@ export default function HomePage() {
                   style={{ transitionDelay: `${(idx % 4) * 65}ms` }}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-3 min-w-0">
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <span className="iamjos-card-badge inline-flex h-7 px-2 shrink-0 items-center justify-center border border-[#3C7892]/40 bg-[#3C7892]/10 text-[11px] font-bold tabular-nums tracking-[-0.015em] text-[#3C7892]">
-                          {cap.code}
-                        </span>
+                    <div className="flex items-start sm:items-center gap-2.5 mb-3 min-w-0">
+                      <span className="iamjos-card-badge inline-flex h-7 px-2 shrink-0 items-center justify-center border border-[#3C7892]/40 bg-[#3C7892]/10 text-[11px] font-bold tabular-nums tracking-[-0.015em] text-[#3C7892]">
+                        {cap.code}
+                      </span>
+                      <div className="flex flex-col items-start gap-1.5 min-w-0 flex-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                         <h3
-                          className="text-base font-semibold tracking-[-0.02em] text-[#101D35] whitespace-nowrap truncate"
+                          className="w-full sm:w-auto sm:flex-1 text-base font-semibold tracking-[-0.02em] text-[#101D35] whitespace-nowrap truncate"
                           title={cap.title}
                         >
                           {cap.title}
                         </h3>
+                        <span
+                          className={`border px-2.5 py-0.5 text-[11px] font-semibold tracking-[-0.015em] whitespace-nowrap shrink-0 ${statusBadgeClasses(
+                            cap.status,
+                          )}`}
+                          title={cap.status}
+                        >
+                          {cap.status}
+                        </span>
                       </div>
-                      <span
-                        className={`border px-2.5 py-0.5 text-[11px] font-semibold tracking-[-0.015em] whitespace-nowrap shrink-0 ${statusBadgeClasses(
-                          cap.status,
-                        )}`}
-                        title={cap.status}
-                      >
-                        {cap.status}
-                      </span>
                     </div>
                     <p className="text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
                       {cap.description}

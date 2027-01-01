@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { publicApiClient } from '@/api/client'
 import { ENDPOINTS } from '@/api/endpoints'
+import { demoRequestService } from '@/features/demo-requests/services/demoRequestService'
 import { useHomepageConfig } from '@/features/homepage/hooks/useHomepage'
 import { HeroSection } from '@/features/homepage/components/HeroSection'
 import { CatalogPricingSection } from '@/features/catalog/components/CatalogPricingSection'
@@ -122,6 +123,7 @@ export default function HomePage() {
     institution: '',
     role: defaultRole,
     email: '',
+    phone: '',
     notes: '',
   })
   const [submittedName, setSubmittedName] = useState<{ name: string; institution: string } | null>(
@@ -143,10 +145,7 @@ export default function HomePage() {
   }, [sections?.demo?.roles, demoForm.role])
 
   const demoMutation = useMutation({
-    mutationFn: (payload: typeof demoForm) =>
-      publicApiClient
-        .post(ENDPOINTS.PUBLIC.DEMO_REQUESTS, payload)
-        .then((res) => res.data),
+    mutationFn: (payload: typeof demoForm) => demoRequestService.submitPublic(payload),
     onSuccess: () => {
       setSubmittedName({ name: demoForm.name, institution: demoForm.institution })
       setDemoForm({
@@ -154,6 +153,7 @@ export default function HomePage() {
         institution: '',
         role: defaultRole,
         email: '',
+        phone: '',
         notes: '',
       })
     },
@@ -926,6 +926,23 @@ export default function HomePage() {
                           className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="demo-phone"
+                        className="block text-xs font-bold uppercase tracking-[-0.015em] text-slate-700 mb-1.5"
+                      >
+                        {t('demo.phone')}
+                      </label>
+                      <input
+                        id="demo-phone"
+                        type="tel"
+                        value={demoForm.phone}
+                        onChange={(e) => setDemoForm({ ...demoForm, phone: e.target.value })}
+                        placeholder={t('demo.phonePlaceholder')}
+                        className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
+                      />
                     </div>
 
                     <div>

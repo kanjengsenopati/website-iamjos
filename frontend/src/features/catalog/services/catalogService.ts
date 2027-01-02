@@ -12,9 +12,27 @@ export interface ServicePlanSpecs {
   tagline?: string
   delivery_mode?: 'managed_vps' | 'self_hosted' | string
   highlight?: boolean
+  featured?: boolean
+  is_featured?: boolean
+  recommended?: boolean
+  is_recommended?: boolean
+  featured_label?: string
   badge?: string
   features?: string[]
   max_journals?: string | number
+  support_sla?: string
+  vcpu?: number
+  ram_gb?: number
+  nvme_gb?: number
+  storage_gb?: number
+  region?: string
+  bandwidth?: string
+  ssl?: string
+  migration_included?: boolean
+  training_sessions?: number
+  responsive?: boolean
+  google_scholar_meta?: boolean
+  providers?: string[]
   [key: string]: unknown
 }
 
@@ -35,6 +53,23 @@ export interface ServicePlan {
   description?: string
   specs_json?: ServicePlanSpecs
   is_active?: boolean
+  is_featured?: boolean
+  is_recommended?: boolean
+  featured?: boolean
+  sort_order?: number
+}
+
+export function isPlanFeatured(plan: ServicePlan): boolean {
+  return Boolean(
+    plan.is_featured ||
+      plan.is_recommended ||
+      plan.featured ||
+      plan.specs_json?.highlight ||
+      plan.specs_json?.featured ||
+      plan.specs_json?.is_featured ||
+      plan.specs_json?.recommended ||
+      plan.specs_json?.is_recommended,
+  )
 }
 
 export interface PublicCatalogResult {

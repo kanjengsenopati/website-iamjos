@@ -101,7 +101,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
           source: "frontend/dist/**,backend/**"
-          target: "/home/wwwroot/website.iamjos.id"
+          target: "/home/wwwroot/iamjos.id"
 
       # --- Execute Setup Commands on VPS ---
       - name: Run Deploy Commands on VPS
@@ -113,13 +113,13 @@ jobs:
           port: ${{ secrets.VPS_PORT || 22 }}
           script: |
             set -e
-            cd /home/wwwroot/website.iamjos.id/backend
+            cd /home/wwwroot/iamjos.id/backend
 
             # Setup environment file jika belum ada
             if [ ! -f .env ]; then
               echo "Creating initial .env file..."
               cp .env.example .env
-              sed -i 's|DB_DATABASE=.*|DB_DATABASE=/home/wwwroot/website.iamjos.id/backend/database/database.sqlite|g' .env
+              sed -i 's|DB_DATABASE=.*|DB_DATABASE=/home/wwwroot/iamjos.id/backend/database/database.sqlite|g' .env
               sed -i 's|APP_URL=.*|APP_URL=https://iamjos.id|g' .env
               sed -i 's|APP_ENV=.*|APP_ENV=production|g' .env
               sed -i 's|APP_DEBUG=.*|APP_DEBUG=false|g' .env
@@ -153,8 +153,8 @@ jobs:
             php artisan view:cache
 
             # Atur owner & permission agar Nginx / PHP-FPM bisa menulis ke storage & database
-            chown -R www-data:www-data /home/wwwroot/website.iamjos.id
-            chmod -R 775 /home/wwwroot/website.iamjos.id/backend/storage
-            chmod -R 775 /home/wwwroot/website.iamjos.id/backend/bootstrap/cache
-            chmod -R 775 /home/wwwroot/website.iamjos.id/backend/database
-            chmod 664 /home/wwwroot/website.iamjos.id/backend/database/database.sqlite
+            chown -R www-data:www-data /home/wwwroot/iamjos.id
+            chmod -R 775 /home/wwwroot/iamjos.id/backend/storage
+            chmod -R 775 /home/wwwroot/iamjos.id/backend/bootstrap/cache
+            chmod -R 775 /home/wwwroot/iamjos.id/backend/database
+            chmod 664 /home/wwwroot/iamjos.id/backend/database/database.sqlite
